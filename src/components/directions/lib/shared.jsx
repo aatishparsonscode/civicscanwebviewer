@@ -57,15 +57,15 @@ export function CoverageSummary({ coverage }) {
       </div>
       <div className="cs-coverage-legend">
         <span>
-          <span className="cs-swatch" style={{ background: '#2e9e5b' }} />
+          <span className="cs-swatch" style={{ background: '#34d399' }} />
           Clean: {formatLaneMiles(summary.clean)} ({summary.cleanPct}%)
         </span>
         <span>
-          <span className="cs-swatch" style={{ background: '#f2b01e' }} />
+          <span className="cs-swatch" style={{ background: '#fbbf24' }} />
           Low-quality: {formatLaneMiles(summary.lowQuality)} ({summary.lowQualityPct}%)
         </span>
         <span>
-          <span className="cs-swatch" style={{ background: '#e8e8e8' }} />
+          <span className="cs-swatch" style={{ background: 'rgba(255,255,255,0.14)' }} />
           Remaining: {formatLaneMiles(summary.remaining)} ({summary.remainingPct}%)
         </span>
       </div>

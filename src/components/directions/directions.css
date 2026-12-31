@@ -1,7 +1,8 @@
-/* CivicScan survey UI — shadcn/ui design tokens + Tailwind CSS v4.
-   Components in src/components/ui (Radix Slot + cva) share these tokens;
+/* CivicScan survey UI — premium dark theme (Linear/Vercel quality).
+   shadcn/ui tokens + Tailwind CSS v4. Near-black layered surfaces,
+   hairline white borders, Inter, one restrained teal accent.
    cs-* classes are the Tailwind-composed equivalents used by the
-   link-driven pages so the static shell and Next app look identical. */
+   link-driven pages so static shell and Next app look identical. */
 @import "tailwindcss";
 
 @theme inline {
@@ -9,6 +10,8 @@
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -24,93 +27,119 @@
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 :root {
+  color-scheme: dark;
   --radius: 0.75rem;
-  --background: oklch(0.985 0.008 85);
-  --foreground: oklch(0.21 0.01 60);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.01 60);
-  --primary: oklch(0.52 0.09 185);
-  --primary-foreground: oklch(0.99 0.005 185);
-  --secondary: oklch(0.96 0.01 85);
-  --secondary-foreground: oklch(0.28 0.01 60);
-  --muted: oklch(0.96 0.008 85);
-  --muted-foreground: oklch(0.48 0.01 60);
-  --accent: oklch(0.95 0.03 185);
-  --accent-foreground: oklch(0.35 0.07 185);
-  --destructive: oklch(0.55 0.19 27);
-  --border: oklch(0.90 0.01 85);
-  --input: oklch(0.87 0.01 85);
-  --ring: oklch(0.52 0.09 185);
+  --background: #08090b;
+  --foreground: #f4f5f7;
+  --card: #101215;
+  --card-foreground: #f4f5f7;
+  --popover: #16181d;
+  --popover-foreground: #f4f5f7;
+  --primary: #f4f5f7;
+  --primary-foreground: #0a0b0d;
+  --secondary: rgba(255,255,255,0.06);
+  --secondary-foreground: #e6e8ec;
+  --muted: rgba(255,255,255,0.05);
+  --muted-foreground: #9ba1ab;
+  --accent: rgba(45,212,191,0.12);
+  --accent-foreground: #5eead4;
+  --destructive: #f87171;
+  --border: rgba(255,255,255,0.08);
+  --input: rgba(255,255,255,0.12);
+  --ring: rgba(45,212,191,0.55);
+  --teal: #2dd4bf;
+  --teal-dim: #14b8a6;
 }
-body { background: var(--background); }
+html { background: var(--background); }
+body {
+  background:
+    radial-gradient(1100px 520px at 50% -180px, rgba(20,184,166,0.10), transparent 65%),
+    radial-gradient(800px 400px at 85% -120px, rgba(96,120,255,0.05), transparent 60%),
+    var(--background);
+  background-attachment: fixed;
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: rgba(45,212,191,0.32); color: #fff; }
 
 @layer components {
-  .cs-page { @apply mx-auto w-full max-w-5xl px-4 pt-8 pb-16 sm:px-6 text-[15px] leading-relaxed text-foreground antialiased;
-    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  .cs-page h1 { @apply text-3xl font-semibold tracking-tight text-balance; }
-  .cs-page h2 { @apply mb-3 text-base font-semibold tracking-tight; }
+  .cs-page { @apply mx-auto w-full max-w-5xl px-4 pt-10 pb-20 sm:px-6 text-[15px] leading-relaxed text-foreground antialiased;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-feature-settings: "cv11", "ss01"; letter-spacing: -0.011em; }
+  .cs-page h1 { @apply text-[32px] leading-[1.12] font-semibold tracking-[-0.025em] text-balance; }
+  .cs-page h2 { @apply mb-3.5 text-[15px] font-semibold tracking-[-0.01em] text-foreground; }
+  .cs-page a { @apply text-teal-300 underline-offset-4 transition-colors hover:text-teal-200 hover:underline; }
   .cs-muted { @apply text-muted-foreground; }
   .cs-small { @apply text-sm; }
-  .cs-header { @apply mb-6 flex flex-wrap items-center gap-3; }
+  .cs-header { @apply mb-8 flex flex-wrap items-center gap-3; }
   .cs-header .cs-spacer { @apply flex-1; }
-  .cs-card { @apply mb-4 rounded-xl border border-border bg-card p-5 text-card-foreground shadow-[0_1px_2px_rgba(16,24,40,0.05)] sm:p-6; }
-  .cs-badge { @apply inline-flex items-center rounded-full border border-transparent bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground; }
-  .cs-badge-good { @apply bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200; }
-  .cs-badge-warn { @apply bg-amber-50 text-amber-800 ring-1 ring-amber-200; }
-  .cs-badge-bad { @apply bg-red-50 text-red-700 ring-1 ring-red-200; }
-  .cs-button { @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50; }
-  .cs-button-secondary { @apply border border-input bg-background text-foreground shadow-none hover:bg-accent hover:text-accent-foreground; }
-  .cs-button-danger { @apply border border-red-200 bg-background text-destructive shadow-none hover:bg-red-50; }
+  .cs-card { @apply mb-4 rounded-2xl border border-border bg-card p-5 text-card-foreground sm:p-6;
+    background-image: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0) 42%);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 12px 32px -16px rgba(0,0,0,0.65); }
+  .cs-badge { @apply inline-flex items-center gap-1.5 rounded-full border border-teal-400/25 bg-teal-400/10 px-2.5 py-0.5 text-xs font-medium text-teal-200; }
+  .cs-badge-good { @apply border-emerald-400/25 bg-emerald-400/10 text-emerald-300 ring-0; }
+  .cs-badge-warn { @apply border-amber-400/25 bg-amber-400/10 text-amber-300 ring-0; }
+  .cs-badge-bad { @apply border-red-400/25 bg-red-400/10 text-red-300 ring-0; }
+  .cs-button { @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-all duration-150 hover:bg-white hover:shadow-[0_0_0_4px_rgba(255,255,255,0.08)] active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40; }
+  .cs-button-secondary { @apply border border-input bg-white/[0.04] text-foreground shadow-none backdrop-blur hover:border-white/25 hover:bg-white/[0.08] hover:shadow-none; }
+  .cs-button-danger { @apply border border-red-400/25 bg-red-400/[0.06] text-red-300 shadow-none hover:border-red-400/45 hover:bg-red-400/10 hover:shadow-none; }
   .cs-button-small { @apply h-8 px-3.5 text-[13px]; }
-  .cs-input, .cs-select, .cs-textarea { @apply flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50; }
-  .cs-textarea { @apply h-auto w-full resize-y; }
+  .cs-input, .cs-select, .cs-textarea { @apply flex h-10 rounded-lg border border-input bg-white/[0.04] px-3 py-2 text-sm text-foreground transition-all placeholder:text-zinc-500 hover:border-white/20 focus-visible:border-teal-400/50 focus-visible:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-400/15 disabled:opacity-50;
+    color-scheme: dark; }
+  .cs-select option { background: #16181d; color: #f4f5f7; }
+  .cs-textarea { @apply h-auto w-full resize-y leading-relaxed; }
   .cs-row { @apply flex flex-wrap items-center gap-2.5; }
   .cs-field { @apply mb-4 flex flex-col gap-1.5; }
-  .cs-field label { @apply text-sm font-medium leading-none; }
-  .cs-checkbox { @apply flex cursor-pointer items-start gap-2.5 text-sm; }
-  .cs-checkbox input { @apply mt-0.5 size-4 accent-teal-700; }
-  .cs-alert { @apply mb-4 rounded-lg border px-4 py-3 text-sm; }
-  .cs-alert-error { @apply border-red-200 bg-red-50 text-red-800; }
-  .cs-alert-notice { @apply border-emerald-200 bg-emerald-50 text-emerald-800; }
-  .cs-alert-warning { @apply border-amber-200 bg-amber-50 text-amber-900; }
-  .cs-empty { @apply px-5 py-10 text-center text-muted-foreground; }
+  .cs-field label { @apply text-sm font-medium leading-none text-zinc-300; }
+  .cs-checkbox { @apply flex cursor-pointer items-start gap-2.5 text-sm text-zinc-300; }
+  .cs-checkbox input { @apply mt-0.5 size-4 rounded accent-teal-400; }
+  .cs-alert { @apply mb-4 rounded-xl border px-4 py-3 text-sm leading-relaxed backdrop-blur; }
+  .cs-alert-error { @apply border-red-400/30 bg-red-500/[0.09] text-red-200; }
+  .cs-alert-notice { @apply border-emerald-400/30 bg-emerald-500/[0.09] text-emerald-200; }
+  .cs-alert-warning { @apply border-amber-400/30 bg-amber-500/[0.09] text-amber-200; }
+  .cs-empty { @apply px-5 py-12 text-center text-muted-foreground; }
   .cs-empty p { @apply mx-auto mb-4 max-w-md text-[15px]; }
   .cs-empty .cs-empty-action-text { @apply font-medium text-foreground; }
   .cs-table { @apply w-full caption-bottom text-sm; border-collapse: collapse; }
-  .cs-table th, .cs-table td { @apply border-b border-border px-3 py-3 text-left align-top; }
-  .cs-table tbody tr { @apply transition-colors hover:bg-muted/50; }
-  .cs-table th { @apply text-xs font-medium uppercase tracking-wide text-muted-foreground; }
+  .cs-table th, .cs-table td { @apply border-b border-white/[0.06] px-3 py-3.5 text-left align-top; }
+  .cs-table tbody tr { @apply transition-colors hover:bg-white/[0.03]; }
+  .cs-table tbody tr:last-child td { @apply border-b-0; }
+  .cs-table th { @apply text-[11px] font-medium uppercase tracking-[0.08em] text-zinc-500; }
   .cs-table .cs-num { @apply text-right whitespace-nowrap tabular-nums; }
-  .cs-link-cell { @apply mt-1.5 max-w-56 break-all text-xs text-muted-foreground; }
-  .cs-coverage-bar { @apply my-3 flex h-3 overflow-hidden rounded-full bg-muted; }
-  .cs-coverage-clean { @apply bg-emerald-500; }
+  .cs-link-cell { @apply mt-1.5 max-w-56 break-all font-mono text-xs text-teal-300/90; }
+  .cs-coverage-bar { @apply my-3.5 flex h-2 overflow-hidden rounded-full bg-white/[0.07]; }
+  .cs-coverage-clean { @apply bg-gradient-to-r from-teal-500 to-emerald-400; }
   .cs-coverage-low { @apply bg-amber-400; }
-  .cs-coverage-legend { @apply flex flex-wrap gap-x-5 gap-y-1 text-sm; }
-  .cs-swatch { @apply mr-1.5 inline-block size-3 rounded-[4px] align-[-1px]; }
-  .cs-weather-strip { @apply flex gap-2 overflow-x-auto pb-1; }
-  .cs-weather-day { @apply min-w-24 rounded-lg border border-border bg-background px-3 py-2.5 text-center text-sm; }
-  .cs-weather-day .cs-weather-date { @apply font-semibold; }
-  .cs-weather-good { @apply border-emerald-200 bg-emerald-50; }
-  .cs-weather-ok { @apply border-amber-200 bg-amber-50; }
-  .cs-weather-bad { @apply border-red-200 bg-red-50; }
+  .cs-coverage-legend { @apply flex flex-wrap gap-x-5 gap-y-1 text-sm text-zinc-400; }
+  .cs-swatch { @apply mr-1.5 inline-block size-2.5 rounded-[3px] align-[-1px]; }
+  .cs-weather-strip { @apply flex gap-2 overflow-x-auto pb-1; scrollbar-width: thin; }
+  .cs-weather-day { @apply min-w-24 rounded-xl border border-border bg-white/[0.03] px-3 py-3 text-center text-sm text-zinc-400; }
+  .cs-weather-day .cs-weather-date { @apply font-semibold text-foreground; }
+  .cs-weather-good { @apply border-emerald-400/25 bg-emerald-400/[0.07] text-emerald-200/90; }
+  .cs-weather-ok { @apply border-amber-400/25 bg-amber-400/[0.07] text-amber-200/90; }
+  .cs-weather-bad { @apply border-red-400/25 bg-red-400/[0.07] text-red-200/90; }
   .cs-planner-grid { @apply grid items-start gap-4 md:grid-cols-2; }
-  .cs-chat-thread { @apply mb-3 flex max-h-[55vh] flex-col gap-2.5 overflow-y-auto pr-1; }
-  .cs-chat-msg { @apply max-w-[92%] whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-sm; }
-  .cs-chat-user { @apply self-end bg-accent text-accent-foreground; }
-  .cs-chat-assistant { @apply self-start bg-muted; }
-  .cs-chat-meta { @apply mt-1.5 text-xs text-muted-foreground; }
+  .cs-chat-thread { @apply mb-3 flex max-h-[55vh] flex-col gap-2.5 overflow-y-auto pr-1; scrollbar-width: thin; }
+  .cs-chat-msg { @apply max-w-[92%] whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-sm leading-relaxed; }
+  .cs-chat-user { @apply self-end rounded-br-md bg-teal-400/[0.14] text-teal-50 ring-1 ring-inset ring-teal-400/25; }
+  .cs-chat-assistant { @apply self-start rounded-bl-md bg-white/[0.05] text-zinc-200 ring-1 ring-inset ring-white/[0.07]; }
+  .cs-chat-meta { @apply mt-1.5 text-xs text-zinc-500; }
   .cs-suggestions { @apply mb-3 flex flex-wrap gap-2; }
-  .cs-chip { @apply rounded-full border border-input bg-background px-3.5 py-1.5 text-[13px] transition-colors hover:bg-accent; }
-  .cs-map-placeholder { @apply mt-3 rounded-lg border border-dashed border-border bg-muted/40 p-4; }
+  .cs-chip { @apply rounded-full border border-input bg-white/[0.04] px-3.5 py-1.5 text-[13px] text-zinc-300 transition-all hover:border-teal-400/40 hover:bg-teal-400/10 hover:text-teal-100; }
+  .cs-map-placeholder { @apply mt-3 overflow-hidden rounded-xl border border-white/[0.08] bg-[#0b0d10] p-4; }
   .cs-map-placeholder svg { @apply block h-44 w-full; }
-  .cs-advanced-toggle { @apply cursor-pointer border-0 bg-transparent p-0 text-base font-semibold text-primary hover:underline; }
-  .cs-exceptions { @apply mt-2 list-disc pl-5; }
+  .cs-advanced-toggle { @apply cursor-pointer border-0 bg-transparent p-0 text-[15px] font-semibold text-foreground transition-colors hover:text-teal-200; }
+  .cs-exceptions { @apply mt-2 list-disc pl-5 text-zinc-400; }
   .cs-exceptions li { @apply mb-1; }
-  .cs-skeleton { @apply animate-pulse rounded-md bg-muted; }
+  .cs-skeleton { @apply animate-pulse rounded-lg bg-white/[0.06]; }
   @media (max-width: 640px) {
+    .cs-page { @apply pt-6; }
     .cs-table { @apply block overflow-x-auto; }
-    .cs-page h1 { @apply text-2xl; }
+    .cs-page h1 { @apply text-[26px]; }
+    .cs-card { @apply rounded-xl p-4; }
   }
 }

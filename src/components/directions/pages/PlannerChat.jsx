@@ -75,7 +75,7 @@ function PlanMapPlaceholder({ rows }) {
             cx={5 + ((p.coords.lng - minLng) / spanLng) * 90}
             cy={55 - ((p.coords.lat - minLat) / spanLat) * 50}
             r="1.8"
-            fill="#1a56db"
+            fill="#2dd4bf"
           >
             <title>{p.where}</title>
           </circle>
