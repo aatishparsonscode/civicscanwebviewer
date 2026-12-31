@@ -104,7 +104,7 @@ function PlanMapPlaceholder({ rows }) {
   )
 }
 
-export default function PlannerChat({ token: tokenProp, apiBase = '' }) {
+export default function PlannerChat({ token: tokenProp, apiBase = '', backHref }) {
   const token = tokenProp || tokenFromLocation()
   const api = useMemo(() => createDirectionsApi({ token, baseUrl: apiBase }), [token, apiBase])
   const { loading, error, data, reload } = useSurvey(api)
@@ -185,7 +185,7 @@ export default function PlannerChat({ token: tokenProp, apiBase = '' }) {
           <span className="cs-badge">Plan version {planVersion}</span>
         ) : null}
         <span className="cs-spacer" />
-        <a className="cs-button cs-button-secondary" href={'/s/' + encodeURIComponent(token)}>
+        <a className="cs-button cs-button-secondary" href={backHref || ('/s/' + encodeURIComponent(token))}>
           Back to survey
         </a>
       </div>

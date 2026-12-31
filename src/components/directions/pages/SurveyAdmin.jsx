@@ -39,7 +39,7 @@ const DEFAULT_ADVANCED = {
   weather_override: false,
 }
 
-export default function SurveyAdmin({ token: tokenProp, apiBase = '', onUploadRoadList }) {
+export default function SurveyAdmin({ token: tokenProp, apiBase = '', onUploadRoadList, planHref }) {
   const token = tokenProp || tokenFromLocation()
   const api = useMemo(() => createDirectionsApi({ token, baseUrl: apiBase }), [token, apiBase])
   const { loading, error, data, reload } = useSurvey(api)
@@ -137,11 +137,11 @@ export default function SurveyAdmin({ token: tokenProp, apiBase = '', onUploadRo
   const drivers = Array.isArray(survey.drivers) ? survey.drivers : []
   const freeSessions = Array.isArray(survey.free_sessions) ? survey.free_sessions : []
   const forecast = survey.forecast || {}
-  const hasRoadList = (roadList.total || 0) > 0
-  const canStart = hasRoadList && (roadList.matched || 0) > 0 && drivers.length > 0 && !busy
+  const hasRoadList = (roadList.total || 0) > 0 || (roadList.total_lane_mi || 0) > 0
+  const canStart = hasRoadList && ((roadList.matched || 0) > 0 || (roadList.total_lane_mi || 0) > 0) && drivers.length > 0 && !busy && !data.preview
   const startBlockedReason = !hasRoadList
     ? 'Add the road list first.'
-    : (roadList.matched || 0) === 0
+    : ((roadList.matched || 0) === 0 && !(roadList.total_lane_mi > 0))
       ? 'No roads matched yet, so there is nothing to route.'
       : drivers.length === 0
         ? 'Add at least one driver first.'
@@ -153,7 +153,7 @@ export default function SurveyAdmin({ token: tokenProp, apiBase = '', onUploadRo
         <h1>{survey.name || 'Road survey'}</h1>
         <span className="cs-badge">Admin link</span>
         <span className="cs-spacer" />
-        <a className="cs-button cs-button-secondary" href={'/s/' + encodeURIComponent(token) + '/plan'}>
+        <a className="cs-button cs-button-secondary" href={planHref || ('/s/' + encodeURIComponent(token) + '/plan')}>
           Open planner
         </a>
         <button type="button" className="cs-button cs-button-secondary" onClick={reload} disabled={loading}>
@@ -161,6 +161,8 @@ export default function SurveyAdmin({ token: tokenProp, apiBase = '', onUploadRo
         </button>
       </div>
 
+      {data.preview ? <div className="cs-alert cs-alert-notice" role="status">Preview only — prefilled from URL parameters, no real link or backend. Mint a real admin link with scripts/prefill_county.py once the backend is deployed.</div> : null}
+      {survey.context_md || survey.budget ? <section className="cs-card"><h2>Planner prefill</h2>{survey.budget ? <p>Budget: <strong>${Number(survey.budget).toLocaleString()}</strong></p> : null}{survey.context_md ? <pre style={{whiteSpace:'pre-wrap'}}>{survey.context_md}</pre> : null}</section> : null}
       {actionError ? <div className="cs-alert cs-alert-error" role="alert">{actionError}</div> : null}
       {notice ? <div className="cs-alert cs-alert-notice" role="status">{notice}</div> : null}
       {error && data ? (
@@ -177,8 +179,8 @@ export default function SurveyAdmin({ token: tokenProp, apiBase = '', onUploadRo
         ) : (
           <>
             <p style={{ marginTop: 0 }}>
-              <strong>{roadList.matched} of {roadList.total} roads matched</strong> and routed
-              lane by lane.
+              {roadList.total ? <><strong>{roadList.matched} of {roadList.total} roads matched</strong> and routed lane by lane.</>
+                : <><strong>{formatLaneMiles(roadList.total_lane_mi)}</strong> prefilled for this survey{roadList.status ? ' · status: ' + roadList.status : ''}.</>}
             </p>
             <RoadListExceptions
               exceptions={roadList.exceptions}

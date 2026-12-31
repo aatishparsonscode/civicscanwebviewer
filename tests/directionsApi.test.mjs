@@ -16,7 +16,7 @@ import {
   resolveLink,
   tokenFromLocation,
   weatherTone,
-} from '../src/lib/directionsApi.js'
+} from '../src/components/directions/lib/directionsApi.js'
 
 test('parseSurveyPath: admin/view route and planner route', () => {
   assert.deepEqual(parseSurveyPath('/s/abc123'), { token: 'abc123', page: 'survey' })
@@ -193,4 +193,25 @@ test('plannerChat rejects an empty message before fetching', async () => {
   const api = createDirectionsApi({ token: 'adm1', fetchImpl })
   await assert.rejects(() => api.plannerChat('   '), /Type a message first/)
   assert.equal(fetchImpl.calls.length, 0)
+})
+
+import { normalizeSurveyResponse, previewSurveyResponse } from '../src/components/directions/lib/directionsApi.js'
+
+test('normalizeSurveyResponse maps backend prefilled summary', () => {
+  const out = normalizeSurveyResponse({ role: 'admin', survey: {
+    name: 'Franklin County', total_lane_mi: 1204, status: 'setup',
+    drivers: [{ id: 'd1', name: 'A', link: { path: '/s/xyz' } }],
+    coverage: { total_lane_mi: 1204, covered_clean_lane_mi: 10, covered_low_quality_lane_mi: 2, remaining_lane_mi: 1192 },
+  } })
+  assert.equal(out.survey.road_list.total_lane_mi, 1204)
+  assert.equal(out.survey.coverage.covered_clean, 10)
+  assert.equal(out.survey.drivers[0].link, '/s/xyz')
+})
+
+test('previewSurveyResponse prefills from query, labelled preview', () => {
+  const out = previewSurveyResponse('?county=Franklin%20County&lane_mi=1204&drivers=A,B&budget=50000')
+  assert.equal(out.preview, true)
+  assert.equal(out.survey.name, 'Franklin County')
+  assert.equal(out.survey.drivers.length, 2)
+  assert.equal(out.survey.budget, 50000)
 })

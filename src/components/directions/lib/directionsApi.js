@@ -258,6 +258,63 @@ async function request(fetchImpl, url, { method = 'GET', body } = {}) {
   return data
 }
 
+
+// Normalize backend survey summary into the shape the pages render.
+// Prefilled fields are all optional: county name, road-list status,
+// drivers, planner context/budget render when present, honest empty
+// states when absent. Backend (directions_handler) returns
+// total_lane_mi + coverage.*_lane_mi; earlier contract used
+// road_list/coverage.covered_* — accept both.
+export function normalizeSurveyResponse(data) {
+  if (!data || typeof data !== 'object') return data
+  const survey = { ...(data.survey || {}) }
+  const cov = survey.coverage || {}
+  survey.coverage = {
+    total_lane_mi: cov.total_lane_mi ?? survey.total_lane_mi ?? null,
+    covered_clean: cov.covered_clean ?? cov.covered_clean_lane_mi ?? 0,
+    covered_low_quality: cov.covered_low_quality ?? cov.covered_low_quality_lane_mi ?? 0,
+    remaining: cov.remaining ?? cov.remaining_lane_mi ?? null,
+    note: cov.note || null,
+  }
+  if (!survey.road_list && survey.total_lane_mi) {
+    survey.road_list = { total: null, matched: null, exceptions: [],
+      total_lane_mi: survey.total_lane_mi, status: survey.status || null }
+  }
+  survey.drivers = (Array.isArray(survey.drivers) ? survey.drivers : []).map(d => ({
+    ...d,
+    link: typeof d.link === 'string' ? d.link
+      : (d.link && (d.link.path || d.link.url)) || d.link_path || null,
+  }))
+  return { ...data, survey }
+}
+
+// PREVIEW-ONLY prefill: token "preview" + query params renders a
+// ready-to-go admin page with no backend and no real credential.
+// Never a substitute for a minted admin link.
+export function previewSurveyResponse(search) {
+  const q = new URLSearchParams(search || '')
+  const drivers = (q.get('drivers') || '').split(',').filter(Boolean).map((name, i) => ({
+    id: 'preview-' + i, name: name.trim(), hours_per_day: Number(q.get('hours')) || 7,
+    phone_model: null, free_gb: null, link: null,
+  }))
+  const laneMi = Number(q.get('lane_mi')) || null
+  return normalizeSurveyResponse({
+    role: 'admin', preview: true,
+    survey: {
+      name: q.get('county') || 'Preview county',
+      total_lane_mi: laneMi, status: q.get('status') || 'setup',
+      road_list: laneMi ? { total: Number(q.get('roads')) || null,
+        matched: Number(q.get('matched')) || null, exceptions: [],
+        total_lane_mi: laneMi } : null,
+      drivers, free_sessions: [], forecast: {},
+      coverage: { total_lane_mi: laneMi, covered_clean: 0, covered_low_quality: 0 },
+      context_md: q.get('context') || null,
+      budget: Number(q.get('budget')) || null,
+      advanced: { resolution: '4K', weather_override: false, rain_threshold: 30 },
+    },
+  })
+}
+
 // createDirectionsApi({ token, baseUrl?, fetchImpl? })
 // baseUrl defaults to same-origin (''), which is how the site is served.
 // fetchImpl is injectable for tests.
@@ -272,7 +329,11 @@ export function createDirectionsApi({ token, baseUrl = '', fetchImpl } = {}) {
 
     // GET /s/{token} -> { role, survey: {...} }
     getSurvey() {
-      return request(doFetch, root)
+      if (token === 'preview') {
+        const search = typeof window !== 'undefined' ? window.location.search : ''
+        return Promise.resolve(previewSurveyResponse(search))
+      }
+      return request(doFetch, root).then(normalizeSurveyResponse)
     },
 
     // POST /s/{admin}/drivers { name, hours_per_day } -> { driver, link }
