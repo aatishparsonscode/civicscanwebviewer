@@ -1,19 +1,34 @@
-/* CivicScan link-driven pages (admin / planner / view).
-   All classes are cs- prefixed so nothing collides with the host app's CSS.
-   Import once from the app entry or from a page component. */
+/* CivicScan link-driven pages (admin / planner / view). cs- prefixed. */
+/* Shared design tokens: docs/DESIGN_TOKENS.md (website + app).
+   Accent = deep teal #0F766E: Airbnb-clean warmth without copying coral;
+   teal reads roads/government/trust and pairs with recording-green.
+   Contrast: #0F766E on white 5.5:1, white on #0F766E 5.5:1,
+   #222 on #FFF 15.9:1, #6A6A6A on #FFF 5.9:1 (all AA for text). */
+:root{
+  --cs-bg:#FFFCF8; --cs-surface:#FFFFFF; --cs-text:#222222;
+  --cs-muted:#6A6A6A; --cs-border:#EBEBEB; --cs-border-strong:#DDDDDD;
+  --cs-accent:#0F766E; --cs-accent-hover:#115E59; --cs-accent-soft:#E6F4F1;
+  --cs-danger:#B3261E; --cs-danger-soft:#FDECEA;
+  --cs-warn:#8A5A00; --cs-warn-soft:#FFF4D6;
+  --cs-radius:16px; --cs-radius-sm:12px; --cs-pill:999px;
+  --cs-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.06);
+  --cs-space:1rem; --cs-font:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
+}
+body{background:var(--cs-bg)}
+
 
 .cs-page {
-  max-width: 960px;
+  max-width: 960px; background: var(--cs-bg);
   margin: 0 auto;
   padding: 1.5rem 1rem 3rem;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color: #1a1a1a;
+  font-family: var(--cs-font);
+  color: var(--cs-text);
   line-height: 1.45;
 }
 
-.cs-page h1 { font-size: 1.5rem; margin: 0 0 0.25rem; }
+.cs-page h1 { font-size: 1.75rem; letter-spacing:-.02em; font-weight:700; margin: 0 0 0.25rem; }
 .cs-page h2 { font-size: 1.1rem; margin: 0 0 0.75rem; }
-.cs-muted { color: #5c5c5c; }
+.cs-muted { color: var(--cs-muted); }
 .cs-small { font-size: 0.875rem; }
 
 .cs-header {
@@ -27,54 +42,55 @@
 
 .cs-card {
   background: #fff;
-  border: 1px solid #e2e2e2;
-  border-radius: 12px;
-  padding: 1.25rem;
-  margin-bottom: 1rem;
+  border: 1px solid var(--cs-border);
+  border-radius: var(--cs-radius);
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+  box-shadow: var(--cs-shadow);
 }
 
 .cs-badge {
   display: inline-block;
   padding: 0.1rem 0.55rem;
   border-radius: 999px;
-  background: #eef2ff;
-  color: #3730a3;
+  background: var(--cs-accent-soft);
+  color: var(--cs-accent-hover);
   font-size: 0.8rem;
   font-weight: 600;
   vertical-align: middle;
 }
 .cs-badge-good { background: #e6f4ea; color: #137333; }
-.cs-badge-warn { background: #fef3c7; color: #92400e; }
-.cs-badge-bad { background: #fce8e6; color: #a50e0e; }
+.cs-badge-warn { background: var(--cs-warn-soft); color: var(--cs-warn); }
+.cs-badge-bad { background: var(--cs-danger-soft); color: var(--cs-danger); }
 
 .cs-button {
-  background: #1a56db;
+  background: var(--cs-accent);
   color: #fff;
   border: none;
-  border-radius: 8px;
-  padding: 0.55rem 1.1rem;
+  border-radius: var(--cs-pill);
+  padding: 0.65rem 1.4rem;
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
   display: inline-block;
 }
-.cs-button:hover { background: #1e40af; }
+.cs-button:hover { background: var(--cs-accent-hover); }
 .cs-button:disabled { opacity: 0.5; cursor: not-allowed; }
 .cs-button-secondary {
   background: #fff;
-  color: #1a1a1a;
-  border: 1px solid #c9c9c9;
+  color: var(--cs-text);
+  border: 1px solid var(--cs-border-strong);
   font-weight: 500;
 }
 .cs-button-secondary:hover { background: #f5f5f5; }
-.cs-button-danger { background: #fff; color: #a50e0e; border: 1px solid #e5b4b0; font-weight: 500; }
-.cs-button-danger:hover { background: #fce8e6; }
+.cs-button-danger { background: #fff; color: var(--cs-danger); border: 1px solid #F2C6C2; font-weight: 500; }
+.cs-button-danger:hover { background: var(--cs-danger-soft); }
 .cs-button-small { padding: 0.3rem 0.7rem; font-size: 0.85rem; }
 
 .cs-input, .cs-select, .cs-textarea {
-  border: 1px solid #c9c9c9;
-  border-radius: 8px;
+  border: 1px solid var(--cs-border-strong);
+  border-radius: var(--cs-radius-sm);
   padding: 0.5rem 0.7rem;
   font-size: 0.95rem;
   font-family: inherit;
@@ -96,9 +112,9 @@
   margin-bottom: 1rem;
   border: 1px solid;
 }
-.cs-alert-error { background: #fce8e6; border-color: #e5b4b0; color: #7a0c08; }
+.cs-alert-error { background: var(--cs-danger-soft); border-color: #F2C6C2; color: #7a0c08; }
 .cs-alert-notice { background: #e6f4ea; border-color: #a8dab5; color: #0d652d; }
-.cs-alert-warning { background: #fef3c7; border-color: #f5d97e; color: #7c4a03; }
+.cs-alert-warning { background: var(--cs-warn-soft); border-color: #f5d97e; color: #7c4a03; }
 
 /* Empty states: one sentence, one action, lots of air. */
 .cs-empty {
@@ -107,7 +123,7 @@
   color: #444;
 }
 .cs-empty p { margin: 0 auto 1rem; max-width: 34rem; font-size: 1.02rem; }
-.cs-empty .cs-empty-action-text { font-weight: 600; color: #1a1a1a; }
+.cs-empty .cs-empty-action-text { font-weight: 600; color: var(--cs-text); }
 
 .cs-table { width: 100%; border-collapse: collapse; }
 .cs-table th, .cs-table td {
@@ -116,9 +132,9 @@
   border-bottom: 1px solid #eee;
   vertical-align: top;
 }
-.cs-table th { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.03em; color: #5c5c5c; }
+.cs-table th { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--cs-muted); }
 .cs-table .cs-num { text-align: right; white-space: nowrap; }
-.cs-link-cell { word-break: break-all; font-size: 0.82rem; color: #5c5c5c; }
+.cs-link-cell { word-break: break-all; font-size: 0.82rem; color: var(--cs-muted); }
 
 /* Coverage bar: clean (green) vs low-quality (amber) vs remaining (grey). */
 .cs-coverage-bar {
@@ -144,7 +160,7 @@
 .cs-weather-strip { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.25rem; }
 .cs-weather-day {
   min-width: 84px;
-  border: 1px solid #e2e2e2;
+  border: 1px solid var(--cs-border);
   border-radius: 10px;
   padding: 0.55rem 0.6rem;
   text-align: center;
@@ -153,7 +169,7 @@
 .cs-weather-day .cs-weather-date { font-weight: 600; }
 .cs-weather-good { background: #e6f4ea; border-color: #a8dab5; }
 .cs-weather-ok { background: #fef9e7; border-color: #f5d97e; }
-.cs-weather-bad { background: #fce8e6; border-color: #e5b4b0; }
+.cs-weather-bad { background: var(--cs-danger-soft); border-color: #F2C6C2; }
 
 /* Planner chat */
 .cs-planner-grid {
@@ -174,18 +190,18 @@
   margin-bottom: 0.8rem;
 }
 .cs-chat-msg {
-  border-radius: 12px;
+  border-radius: var(--cs-radius);
   padding: 0.65rem 0.9rem;
   max-width: 92%;
   white-space: pre-wrap;
   word-break: break-word;
 }
-.cs-chat-user { background: #eef2ff; align-self: flex-end; }
+.cs-chat-user { background: var(--cs-accent-soft); align-self: flex-end; }
 .cs-chat-assistant { background: #f4f4f4; align-self: flex-start; }
-.cs-chat-meta { font-size: 0.8rem; color: #5c5c5c; margin-top: 0.35rem; }
+.cs-chat-meta { font-size: 0.8rem; color: var(--cs-muted); margin-top: 0.35rem; }
 .cs-suggestions { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.8rem; }
 .cs-chip {
-  border: 1px solid #c9c9c9;
+  border: 1px solid var(--cs-border-strong);
   background: #fff;
   border-radius: 999px;
   padding: 0.3rem 0.8rem;
@@ -210,7 +226,7 @@
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
-  color: #1a56db;
+  color: var(--cs-accent);
 }
 .cs-exceptions { margin: 0.5rem 0 0; padding-left: 1.2rem; }
 .cs-exceptions li { margin-bottom: 0.3rem; }
