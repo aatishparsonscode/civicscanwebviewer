@@ -52,6 +52,18 @@
   --ring: rgba(45,212,191,0.55);
   --teal: #2dd4bf;
   --teal-dim: #14b8a6;
+  /* Depth system: light from above — inset top highlight, layered drops. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-card: inset 0 1px 0 rgba(255,255,255,0.055), inset 0 -1px 0 rgba(0,0,0,0.35),
+    0 1px 2px rgba(0,0,0,0.45), 0 10px 24px -12px rgba(0,0,0,0.65), 0 28px 56px -28px rgba(0,0,0,0.75);
+  --shadow-raised: inset 0 1px 0 rgba(255,255,255,0.07), inset 0 -1px 0 rgba(0,0,0,0.3),
+    0 1px 2px rgba(0,0,0,0.4), 0 6px 16px -8px rgba(0,0,0,0.6);
+  --shadow-raised-hover: inset 0 1px 0 rgba(255,255,255,0.09), inset 0 -1px 0 rgba(0,0,0,0.3),
+    0 2px 4px rgba(0,0,0,0.4), 0 12px 28px -10px rgba(0,0,0,0.7);
+  --shadow-pressed: inset 0 2px 5px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.03),
+    0 1px 1px rgba(0,0,0,0.3);
+  --shadow-input: inset 0 2px 5px rgba(0,0,0,0.42), inset 0 -1px 0 rgba(255,255,255,0.045),
+    0 1px 0 rgba(255,255,255,0.03);
 }
 html { background: var(--background); }
 body {
@@ -78,68 +90,111 @@ body {
   .cs-header { @apply mb-8 flex flex-wrap items-center gap-3; }
   .cs-header .cs-spacer { @apply flex-1; }
   .cs-card { @apply mb-4 rounded-2xl border border-border bg-card p-5 text-card-foreground sm:p-6;
-    background-image: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0) 42%);
-    box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 12px 32px -16px rgba(0,0,0,0.65); }
-  .cs-badge { @apply inline-flex items-center gap-1.5 rounded-full border border-teal-400/25 bg-teal-400/10 px-2.5 py-0.5 text-xs font-medium text-teal-200; }
-  .cs-badge-good { @apply border-emerald-400/25 bg-emerald-400/10 text-emerald-300 ring-0; }
-  .cs-badge-warn { @apply border-amber-400/25 bg-amber-400/10 text-amber-300 ring-0; }
-  .cs-badge-bad { @apply border-red-400/25 bg-red-400/10 text-red-300 ring-0; }
-  .cs-button { @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-all duration-150 hover:bg-white hover:shadow-[0_0_0_4px_rgba(255,255,255,0.08)] active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40; }
-  .cs-button-secondary { @apply border border-input bg-white/[0.04] text-foreground shadow-none backdrop-blur hover:border-white/25 hover:bg-white/[0.08] hover:shadow-none; }
-  .cs-button-danger { @apply border border-red-400/25 bg-red-400/[0.06] text-red-300 shadow-none hover:border-red-400/45 hover:bg-red-400/10 hover:shadow-none; }
+    background-image: linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.008) 38%, rgba(0,0,0,0.14) 100%);
+    box-shadow: var(--shadow-card); }
+  .cs-badge { @apply inline-flex items-center gap-1.5 rounded-full border border-teal-400/25 px-2.5 py-0.5 text-xs font-medium text-teal-200;
+    background-image: linear-gradient(180deg, rgba(45,212,191,0.18), rgba(45,212,191,0.07));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 2px 6px -2px rgba(0,0,0,0.55); }
+  .cs-badge-good { @apply border-emerald-400/25 text-emerald-300 ring-0; background-image: linear-gradient(180deg, rgba(52,211,153,0.18), rgba(52,211,153,0.07)); }
+  .cs-badge-warn { @apply border-amber-400/25 text-amber-300 ring-0; background-image: linear-gradient(180deg, rgba(251,191,36,0.18), rgba(251,191,36,0.07)); }
+  .cs-badge-bad { @apply border-red-400/25 text-red-300 ring-0; background-image: linear-gradient(180deg, rgba(248,113,113,0.18), rgba(248,113,113,0.07)); }
+  .cs-button { @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-sm font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-[#08090b] disabled:pointer-events-none disabled:opacity-40;
+    background-image: linear-gradient(180deg, #ffffff, #e8eaee 55%, #d4d8df);
+    box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(10,11,13,0.18), 0 1px 2px rgba(0,0,0,0.5), 0 8px 20px -8px rgba(0,0,0,0.7);
+    transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out), filter 160ms var(--ease-out); }
+  .cs-button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.04);
+    box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(10,11,13,0.16), 0 2px 4px rgba(0,0,0,0.45), 0 14px 30px -10px rgba(0,0,0,0.75), 0 0 0 4px rgba(255,255,255,0.06); }
+  .cs-button:active:not(:disabled) { transform: translateY(0.5px) scale(0.99); filter: brightness(0.97);
+    box-shadow: inset 0 2px 6px rgba(10,11,13,0.22), inset 0 -1px 0 rgba(255,255,255,0.5), 0 1px 2px rgba(0,0,0,0.4); }
+  .cs-button-secondary { @apply border border-input text-foreground backdrop-blur;
+    background-image: linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0.035));
+    box-shadow: var(--shadow-raised); }
+  .cs-button-secondary:hover:not(:disabled) { @apply border-white/25; background-image: linear-gradient(180deg, rgba(255,255,255,0.13), rgba(255,255,255,0.05)); box-shadow: var(--shadow-raised-hover); }
+  .cs-button-secondary:active:not(:disabled) { background-image: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02)); box-shadow: var(--shadow-pressed); }
+  .cs-button-danger { @apply border border-red-400/25 text-red-300;
+    background-image: linear-gradient(180deg, rgba(248,113,113,0.14), rgba(248,113,113,0.05));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 1px 2px rgba(0,0,0,0.4), 0 6px 16px -8px rgba(0,0,0,0.6); }
+  .cs-button-danger:hover:not(:disabled) { @apply border-red-400/45; background-image: linear-gradient(180deg, rgba(248,113,113,0.2), rgba(248,113,113,0.08)); }
+  .cs-button-danger:active:not(:disabled) { box-shadow: var(--shadow-pressed); }
   .cs-button-small { @apply h-8 px-3.5 text-[13px]; }
-  .cs-input, .cs-select, .cs-textarea { @apply flex h-10 rounded-lg border border-input bg-white/[0.04] px-3 py-2 text-sm text-foreground transition-all placeholder:text-zinc-500 hover:border-white/20 focus-visible:border-teal-400/50 focus-visible:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-400/15 disabled:opacity-50;
+  .cs-input, .cs-select, .cs-textarea { @apply flex h-10 rounded-lg border border-input px-3 py-2 text-sm text-foreground placeholder:text-zinc-500 hover:border-white/20 focus-visible:border-teal-400/50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-400/15 disabled:opacity-50;
+    background-image: linear-gradient(180deg, rgba(0,0,0,0.28), rgba(255,255,255,0.025));
+    background-color: rgba(255,255,255,0.03);
+    box-shadow: var(--shadow-input);
+    transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out), background-color 160ms var(--ease-out);
     color-scheme: dark; }
+  .cs-input:focus-visible, .cs-select:focus-visible, .cs-textarea:focus-visible {
+    background-color: rgba(255,255,255,0.05);
+    box-shadow: var(--shadow-input), 0 0 0 4px rgba(45,212,191,0.14), 0 8px 20px -10px rgba(0,0,0,0.7); }
   .cs-select option { background: #16181d; color: #f4f5f7; }
   .cs-textarea { @apply h-auto w-full resize-y leading-relaxed; }
   .cs-row { @apply flex flex-wrap items-center gap-2.5; }
   .cs-field { @apply mb-4 flex flex-col gap-1.5; }
   .cs-field label { @apply text-sm font-medium leading-none text-zinc-300; }
   .cs-checkbox { @apply flex cursor-pointer items-start gap-2.5 text-sm text-zinc-300; }
-  .cs-checkbox input { @apply mt-0.5 size-4 rounded accent-teal-400; }
-  .cs-alert { @apply mb-4 rounded-xl border px-4 py-3 text-sm leading-relaxed backdrop-blur; }
-  .cs-alert-error { @apply border-red-400/30 bg-red-500/[0.09] text-red-200; }
-  .cs-alert-notice { @apply border-emerald-400/30 bg-emerald-500/[0.09] text-emerald-200; }
-  .cs-alert-warning { @apply border-amber-400/30 bg-amber-500/[0.09] text-amber-200; }
+  .cs-checkbox input { @apply mt-0.5 size-4 rounded accent-teal-400; box-shadow: inset 0 1px 3px rgba(0,0,0,0.5), 0 1px 0 rgba(255,255,255,0.06); }
+  .cs-alert { @apply mb-4 rounded-xl border px-4 py-3 text-sm leading-relaxed backdrop-blur; box-shadow: var(--shadow-raised); }
+  .cs-alert-error { @apply border-red-400/30 text-red-200; background-image: linear-gradient(180deg, rgba(239,68,68,0.14), rgba(239,68,68,0.06)); }
+  .cs-alert-notice { @apply border-emerald-400/30 text-emerald-200; background-image: linear-gradient(180deg, rgba(16,185,129,0.14), rgba(16,185,129,0.06)); }
+  .cs-alert-warning { @apply border-amber-400/30 text-amber-200; background-image: linear-gradient(180deg, rgba(245,158,11,0.14), rgba(245,158,11,0.06)); }
   .cs-empty { @apply px-5 py-12 text-center text-muted-foreground; }
   .cs-empty p { @apply mx-auto mb-4 max-w-md text-[15px]; }
   .cs-empty .cs-empty-action-text { @apply font-medium text-foreground; }
   .cs-table { @apply w-full caption-bottom text-sm; border-collapse: collapse; }
   .cs-table th, .cs-table td { @apply border-b border-white/[0.06] px-3 py-3.5 text-left align-top; }
-  .cs-table tbody tr { @apply transition-colors hover:bg-white/[0.03]; }
+  .cs-table tbody tr { transition: background-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out); }
+  .cs-table tbody tr:hover { background-image: linear-gradient(90deg, rgba(45,212,191,0.05), rgba(255,255,255,0.025) 40%, rgba(255,255,255,0.01));
+    box-shadow: inset 2px 0 0 rgba(45,212,191,0.45), inset 0 1px 0 rgba(255,255,255,0.03); }
   .cs-table tbody tr:last-child td { @apply border-b-0; }
   .cs-table th { @apply text-[11px] font-medium uppercase tracking-[0.08em] text-zinc-500; }
   .cs-table .cs-num { @apply text-right whitespace-nowrap tabular-nums; }
   .cs-link-cell { @apply mt-1.5 max-w-56 break-all font-mono text-xs text-teal-300/90; }
-  .cs-coverage-bar { @apply my-3.5 flex h-2 overflow-hidden rounded-full bg-white/[0.07]; }
-  .cs-coverage-clean { @apply bg-gradient-to-r from-teal-500 to-emerald-400; }
-  .cs-coverage-low { @apply bg-amber-400; }
+  .cs-coverage-bar { @apply my-3.5 flex h-2.5 overflow-hidden rounded-full; background: rgba(255,255,255,0.06); box-shadow: inset 0 2px 4px rgba(0,0,0,0.55), inset 0 -1px 0 rgba(255,255,255,0.05); }
+  .cs-coverage-clean { background-image: linear-gradient(180deg, #5eead4, #14b8a6 55%, #0d9488); box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 0 12px rgba(45,212,191,0.35); }
+  .cs-coverage-low { background-image: linear-gradient(180deg, #fcd34d, #f59e0b); box-shadow: inset 0 1px 0 rgba(255,255,255,0.4); }
   .cs-coverage-legend { @apply flex flex-wrap gap-x-5 gap-y-1 text-sm text-zinc-400; }
-  .cs-swatch { @apply mr-1.5 inline-block size-2.5 rounded-[3px] align-[-1px]; }
+  .cs-swatch { @apply mr-1.5 inline-block size-2.5 rounded-[3px] align-[-1px]; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 1px 3px rgba(0,0,0,0.5); }
   .cs-weather-strip { @apply flex gap-2 overflow-x-auto pb-1; scrollbar-width: thin; }
-  .cs-weather-day { @apply min-w-24 rounded-xl border border-border bg-white/[0.03] px-3 py-3 text-center text-sm text-zinc-400; }
+  .cs-weather-day { @apply min-w-24 rounded-xl border border-border px-3 py-3 text-center text-sm text-zinc-400;
+    background-image: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.015));
+    box-shadow: var(--shadow-raised);
+    transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out), border-color 180ms var(--ease-out); }
+  .cs-weather-day:hover { transform: translateY(-2px); box-shadow: var(--shadow-raised-hover); }
   .cs-weather-day .cs-weather-date { @apply font-semibold text-foreground; }
-  .cs-weather-good { @apply border-emerald-400/25 bg-emerald-400/[0.07] text-emerald-200/90; }
-  .cs-weather-ok { @apply border-amber-400/25 bg-amber-400/[0.07] text-amber-200/90; }
-  .cs-weather-bad { @apply border-red-400/25 bg-red-400/[0.07] text-red-200/90; }
+  .cs-weather-good { @apply border-emerald-400/25 text-emerald-200/90; background-image: linear-gradient(180deg, rgba(52,211,153,0.13), rgba(52,211,153,0.04)); }
+  .cs-weather-ok { @apply border-amber-400/25 text-amber-200/90; background-image: linear-gradient(180deg, rgba(251,191,36,0.13), rgba(251,191,36,0.04)); }
+  .cs-weather-bad { @apply border-red-400/25 text-red-200/90; background-image: linear-gradient(180deg, rgba(248,113,113,0.13), rgba(248,113,113,0.04)); }
   .cs-planner-grid { @apply grid items-start gap-4 md:grid-cols-2; }
   .cs-chat-thread { @apply mb-3 flex max-h-[55vh] flex-col gap-2.5 overflow-y-auto pr-1; scrollbar-width: thin; }
   .cs-chat-msg { @apply max-w-[92%] whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-sm leading-relaxed; }
-  .cs-chat-user { @apply self-end rounded-br-md bg-teal-400/[0.14] text-teal-50 ring-1 ring-inset ring-teal-400/25; }
-  .cs-chat-assistant { @apply self-start rounded-bl-md bg-white/[0.05] text-zinc-200 ring-1 ring-inset ring-white/[0.07]; }
+  .cs-chat-user { @apply self-end rounded-br-md text-teal-50 ring-1 ring-inset ring-teal-400/30;
+    background-image: linear-gradient(180deg, rgba(45,212,191,0.24), rgba(20,184,166,0.13));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 6px 18px -8px rgba(0,0,0,0.65), 0 0 20px -8px rgba(45,212,191,0.35); }
+  .cs-chat-assistant { @apply self-start rounded-bl-md text-zinc-200 ring-1 ring-inset ring-white/[0.08];
+    background-image: linear-gradient(180deg, rgba(255,255,255,0.075), rgba(255,255,255,0.03));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.07), 0 6px 18px -8px rgba(0,0,0,0.65); }
   .cs-chat-meta { @apply mt-1.5 text-xs text-zinc-500; }
   .cs-suggestions { @apply mb-3 flex flex-wrap gap-2; }
-  .cs-chip { @apply rounded-full border border-input bg-white/[0.04] px-3.5 py-1.5 text-[13px] text-zinc-300 transition-all hover:border-teal-400/40 hover:bg-teal-400/10 hover:text-teal-100; }
-  .cs-map-placeholder { @apply mt-3 overflow-hidden rounded-xl border border-white/[0.08] bg-[#0b0d10] p-4; }
+  .cs-chip { @apply rounded-full border border-input px-3.5 py-1.5 text-[13px] text-zinc-300 hover:border-teal-400/40 hover:text-teal-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring;
+    background-image: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+    box-shadow: var(--shadow-raised);
+    transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out); }
+  .cs-chip:hover { transform: translateY(-1px); background-image: linear-gradient(180deg, rgba(45,212,191,0.16), rgba(45,212,191,0.07)); box-shadow: var(--shadow-raised-hover); }
+  .cs-chip:active { transform: translateY(0.5px) scale(0.99); box-shadow: var(--shadow-pressed); }
+  .cs-map-placeholder { @apply mt-3 overflow-hidden rounded-xl border border-white/[0.08] bg-[#0b0d10] p-4; box-shadow: inset 0 2px 10px rgba(0,0,0,0.55), inset 0 -1px 0 rgba(255,255,255,0.04), 0 1px 0 rgba(255,255,255,0.03); }
   .cs-map-placeholder svg { @apply block h-44 w-full; }
-  .cs-advanced-toggle { @apply cursor-pointer border-0 bg-transparent p-0 text-[15px] font-semibold text-foreground transition-colors hover:text-teal-200; }
+  .cs-advanced-toggle { @apply cursor-pointer rounded-md border-0 bg-transparent px-1 py-0.5 text-[15px] font-semibold text-foreground transition-colors hover:text-teal-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring; text-shadow: 0 1px 2px rgba(0,0,0,0.6); }
   .cs-exceptions { @apply mt-2 list-disc pl-5 text-zinc-400; }
   .cs-exceptions li { @apply mb-1; }
-  .cs-skeleton { @apply animate-pulse rounded-lg bg-white/[0.06]; }
+  .cs-skeleton { @apply animate-pulse rounded-lg; background-image: linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0.04)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 4px 12px -6px rgba(0,0,0,0.6); }
   @media (max-width: 640px) {
     .cs-page { @apply pt-6; }
     .cs-table { @apply block overflow-x-auto; }
     .cs-page h1 { @apply text-[26px]; }
     .cs-card { @apply rounded-xl p-4; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cs-button, .cs-chip, .cs-weather-day { transition: none; }
+    .cs-button:hover, .cs-button:active, .cs-chip:hover, .cs-chip:active, .cs-weather-day:hover { transform: none; }
   }
 }
