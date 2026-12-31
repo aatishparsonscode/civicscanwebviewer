@@ -162,7 +162,6 @@ export default function SurveyAdmin({ token: tokenProp, apiBase = '', onUploadRo
       </div>
 
       {data.preview ? <div className="cs-alert cs-alert-notice" role="status">Preview only — prefilled from URL parameters, no real link or backend. Mint a real admin link with scripts/prefill_county.py once the backend is deployed.</div> : null}
-      {survey.context_md || survey.budget ? <section className="cs-card"><h2>Planner prefill</h2>{survey.budget ? <p>Budget: <strong>${Number(survey.budget).toLocaleString()}</strong></p> : null}{survey.context_md ? <pre style={{whiteSpace:'pre-wrap'}}>{survey.context_md}</pre> : null}</section> : null}
       {actionError ? <div className="cs-alert cs-alert-error" role="alert">{actionError}</div> : null}
       {notice ? <div className="cs-alert cs-alert-notice" role="status">{notice}</div> : null}
       {error && data ? (
