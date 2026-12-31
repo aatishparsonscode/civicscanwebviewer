@@ -227,6 +227,15 @@ export function formatCitedRows(cited) {
 // Network client
 // ---------------------------------------------------------------------------
 
+// Console error logging (token stripped from route). The survey shell
+// additionally beacons window errors to POST /client-log; see entry.jsx.
+function logApiError(kind, url, status) {
+  try {
+    const route = String(url).replace(/\/s\/[^/?#]+/, '/s/:token').split('?')[0]
+    console.error('[civicscan] api ' + kind, { route, status })
+  } catch { /* logging must never break the page */ }
+}
+
 async function request(fetchImpl, url, { method = 'GET', body } = {}) {
   let response
   try {
@@ -238,6 +247,7 @@ async function request(fetchImpl, url, { method = 'GET', body } = {}) {
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch {
+    logApiError('network', url, 0)
     throw new ApiError(
       'Could not reach the CivicScan server. Check your connection and try again.',
       { status: 0, code: 'network' },
@@ -255,6 +265,7 @@ async function request(fetchImpl, url, { method = 'GET', body } = {}) {
   }
 
   if (!response.ok) {
+    logApiError('http', url, response.status)
     const code = (data && data.error) || 'api_error'
     const message = (data && data.message) ||
       (response.status === 410
