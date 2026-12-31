@@ -185,8 +185,8 @@ export default function PlannerChat({ token: tokenProp, apiBase = '', backHref }
     <main className="cs-page">
       <div className="cs-header">
         <h1>{survey.name ? survey.name + ' — planner' : 'Maintenance planner'}</h1>
-        {planVersion !== null && planVersion !== undefined ? (
-          <span className="cs-badge">Plan version {planVersion}</span>
+        {(planVersion ?? (effectivePlan && effectivePlan.version_no)) != null ? (
+          <span className="cs-badge">Plan version {planVersion ?? effectivePlan.version_no}</span>
         ) : null}
         <span className="cs-spacer" />
         <a className="cs-button cs-button-secondary" href={backHref || ('/s/' + encodeURIComponent(token))}>
@@ -263,7 +263,7 @@ export default function PlannerChat({ token: tokenProp, apiBase = '', backHref }
         {/* Plan */}
         <section className="cs-card">
           <h2>Plan</h2>
-          {!plan ? (
+          {!effectivePlan ? (
             <p className="cs-muted" style={{ marginTop: 0 }}>
               No plan yet — ask in the chat and the costed work list will appear here.
             </p>
@@ -300,8 +300,8 @@ export default function PlannerChat({ token: tokenProp, apiBase = '', backHref }
               className="cs-button cs-button-secondary"
               href={api.exportUrl('csv')}
               download
-              aria-disabled={!plan}
-              style={!plan ? { opacity: 0.5, pointerEvents: 'none' } : undefined}
+              aria-disabled={!effectivePlan}
+              style={!effectivePlan ? { opacity: 0.5, pointerEvents: 'none' } : undefined}
             >
               Export CSV (work orders)
             </a>
@@ -309,8 +309,8 @@ export default function PlannerChat({ token: tokenProp, apiBase = '', backHref }
               className="cs-button cs-button-secondary"
               href={api.exportUrl('pdf')}
               download
-              aria-disabled={!plan}
-              style={!plan ? { opacity: 0.5, pointerEvents: 'none' } : undefined}
+              aria-disabled={!effectivePlan}
+              style={!effectivePlan ? { opacity: 0.5, pointerEvents: 'none' } : undefined}
             >
               Export PDF (council one-pager)
             </a>
@@ -324,7 +324,7 @@ export default function PlannerChat({ token: tokenProp, apiBase = '', backHref }
               {showMap ? 'Hide map' : 'Show map'}
             </button>
           </div>
-          {!plan ? (
+          {!effectivePlan ? (
             <p className="cs-small cs-muted">Exports unlock once there is a plan to export.</p>
           ) : null}
           {showMap && rows.length > 0 ? <PlanMapPlaceholder rows={rows} /> : null}
