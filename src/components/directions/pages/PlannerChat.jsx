@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react'
 import {
   createDirectionsApi,
+  formatCitedRows,
   formatKnobsChanged,
   formatMoney,
   isExpiredError,
@@ -29,11 +30,11 @@ import '../directions.css'
 // map CDN: it lists segment coordinates (with a simple scatter when the API
 // provides lat/lng) until the real map is wired in.
 
+// Max 3 chips, only in the empty state; gone after the first message.
 const SUGGESTIONS = [
   'What should we fix first with a $50,000 budget?',
-  'Use our own crew for crack sealing — what does the plan look like?',
-  'What if the budget is $100,000?',
-  'Show only potholes.',
+  'Why is the top segment first?',
+  "What's deferred and why?",
 ]
 
 function rowCoords(row) {
@@ -130,9 +131,11 @@ export default function PlannerChat({ token: tokenProp, apiBase = '', backHref }
       const knobs = formatKnobsChanged(result && result.knobs_changed)
       setMessages((prev) => [...prev, {
         role: 'assistant',
-        text: (result && result.reply) || 'Done — the plan on the right is updated.',
+        text: (result && (result.answer || result.reply)) || 'Done — the plan on the right is updated.',
         knobs,
-        version: result && result.plan_version,
+        cited: formatCitedRows(result && result.cited_rows),
+        // Q&A is read-only: never label an answer as a saved version.
+        version: result && result.intent === 'change' ? result.plan_version : null,
       }])
       if (result && result.plan) setPlan(result.plan)
       if (result && result.plan_version !== undefined) setPlanVersion(result.plan_version)
@@ -215,6 +218,9 @@ export default function PlannerChat({ token: tokenProp, apiBase = '', backHref }
                   {msg.text}
                   {msg.knobs && msg.knobs.length > 0 ? (
                     <div className="cs-chat-meta">Changed: {msg.knobs.join(' · ')}</div>
+                  ) : null}
+                  {msg.cited ? (
+                    <div className="cs-chat-meta">From plan rows: {msg.cited}</div>
                   ) : null}
                   {msg.version !== null && msg.version !== undefined ? (
                     <div className="cs-chat-meta">Saved as plan version {msg.version}</div>

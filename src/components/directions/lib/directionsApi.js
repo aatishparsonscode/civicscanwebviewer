@@ -216,6 +216,13 @@ export function formatKnobsChanged(knobs) {
   return [String(knobs)]
 }
 
+// Cited plan rows from a Q&A answer -> one inline meta line, e.g.
+// 'seg-a · seg-c'. Answers render as plain chat replies; no extra UI.
+export function formatCitedRows(cited) {
+  if (!Array.isArray(cited)) return ''
+  return cited.map((r) => (r && r.where) || '').filter(Boolean).join(' · ')
+}
+
 // ---------------------------------------------------------------------------
 // Network client
 // ---------------------------------------------------------------------------
