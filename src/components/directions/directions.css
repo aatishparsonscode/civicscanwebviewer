@@ -1,18 +1,26 @@
 /* CivicScan link-driven pages (admin / planner / view). cs- prefixed. */
 /* Shared design tokens: docs/DESIGN_TOKENS.md (website + app).
-   Accent = deep teal #0F766E: Airbnb-clean warmth without copying coral;
+   Accent = deep teal #0E7C7B: Airbnb-clean warmth without copying coral;
    teal reads roads/government/trust and pairs with recording-green.
-   Contrast: #0F766E on white 5.5:1, white on #0F766E 5.5:1,
+   Contrast: #0E7C7B on white 5.0:1, white on #0E7C7B 5.0:1,
    #222 on #FFF 15.9:1, #6A6A6A on #FFF 5.9:1 (all AA for text). */
 :root{
-  --cs-bg:#FFFCF8; --cs-surface:#FFFFFF; --cs-text:#222222;
-  --cs-muted:#6A6A6A; --cs-border:#EBEBEB; --cs-border-strong:#DDDDDD;
-  --cs-accent:#0F766E; --cs-accent-hover:#115E59; --cs-accent-soft:#E6F4F1;
-  --cs-danger:#B3261E; --cs-danger-soft:#FDECEA;
-  --cs-warn:#8A5A00; --cs-warn-soft:#FFF4D6;
-  --cs-radius:16px; --cs-radius-sm:12px; --cs-pill:999px;
-  --cs-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.06);
-  --cs-space:1rem; --cs-font:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
+  --bg:#FFFFFF; --bg-warm:#FAF7F2; --surface:#F7F7F7; --card:#FFFFFF;
+  --ink:#222222; --secondary:#6A6A6A; --border:#DDDDDD; --border-strong:#B0B0B0;
+  --accent:#0E7C7B; --accent-pressed:#0A5E5D; --accent-tint:#E6F2F2; --on-accent:#FFFFFF;
+  --success:#008A05; --success-tint:#EAF6EC; --warning:#9A5B00; --warning-tint:#FFF4E5;
+  --danger:#C13515; --recording:#E03131; --recording-tint:#FDECEC;
+  --banner-dark:#222222; --on-dark:#FFFFFF; --on-dark-secondary:rgba(255,255,255,0.85);
+  --radius-card:16px; --radius-button:999px; --radius-input:12px;
+  --shadow:0 2px 12px rgba(0,0,0,0.06);
+  --cs-bg:var(--bg-warm); --cs-surface:var(--card); --cs-text:var(--ink);
+  --cs-muted:var(--secondary); --cs-border:var(--border); --cs-border-strong:var(--border-strong);
+  --cs-accent:var(--accent); --cs-accent-hover:var(--accent-pressed); --cs-accent-soft:var(--accent-tint);
+  --cs-danger:var(--danger); --cs-danger-soft:var(--recording-tint);
+  --cs-warn:var(--warning); --cs-warn-soft:var(--warning-tint);
+  --cs-radius:var(--radius-card); --cs-radius-sm:var(--radius-input); --cs-pill:var(--radius-button);
+  --cs-shadow:var(--shadow);
+  --cs-font:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
 }
 body{background:var(--cs-bg)}
 
