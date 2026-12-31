@@ -132,11 +132,11 @@ export function formatDateTime(value) {
 export function coverageSummary(coverage) {
   const c = coverage || {}
   const total = Math.max(num(c.total_lane_mi), 0)
-  const clean = Math.min(Math.max(num(c.covered_clean), 0), total || Infinity)
-  const low = Math.max(num(c.covered_low_quality), 0)
+  const clean = Math.min(Math.max(num(c.covered_clean ?? c.covered_clean_lane_mi), 0), total || Infinity)
+  const low = Math.max(num(c.covered_low_quality ?? c.covered_low_quality_lane_mi), 0)
   const remaining = c.remaining === null || c.remaining === undefined
     ? Math.max(total - clean - low, 0)
-    : Math.max(num(c.remaining), 0)
+    : Math.max(num(c.remaining ?? c.remaining_lane_mi), 0)
   const pctOf = (part) => (total > 0 ? Math.round((part / total) * 1000) / 10 : 0)
   return {
     total,
@@ -223,6 +223,18 @@ export function formatCitedRows(cited) {
   return cited.map((r) => (r && r.where) || '').filter(Boolean).join(' · ')
 }
 
+// Backend stores plan versions as {result:{rows,total_cost,...}}; the UI
+// contract is flat {rows,total,budget,...}. Accept both.
+export function normalizePlan(plan) {
+  if (!plan) return null
+  const result = plan.result || {}
+  return { ...plan,
+    rows: plan.rows || result.rows || [],
+    total: plan.total ?? result.total_cost,
+    budget: plan.budget ?? result.budget,
+    proven_optimal: plan.proven_optimal ?? result.proven_optimal }
+}
+
 // ---------------------------------------------------------------------------
 // Network client
 // ---------------------------------------------------------------------------
@@ -266,8 +278,9 @@ async function request(fetchImpl, url, { method = 'GET', body } = {}) {
 
   if (!response.ok) {
     logApiError('http', url, response.status)
-    const code = (data && data.error) || 'api_error'
-    const message = (data && data.message) ||
+    const code = (data && data.code) || 'api_error'
+    const message = (data && (data.message ||
+      (typeof data.error === 'string' && data.error.includes(' ') ? data.error : null))) ||
       (response.status === 410
         ? 'This link has expired.'
         : 'The server returned an error (' + response.status + '). Nothing was changed — try again, and if it keeps happening, send CivicScan a screenshot of this message.')

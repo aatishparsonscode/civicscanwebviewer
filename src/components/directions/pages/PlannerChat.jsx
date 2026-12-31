@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from 'react'
 import {
   createDirectionsApi,
   formatCitedRows,
-  formatKnobsChanged,
+  formatKnobsChanged, normalizePlan,
   formatMoney,
   isExpiredError,
   planEmptyKind,
@@ -137,7 +137,7 @@ export default function PlannerChat({ token: tokenProp, apiBase = '', backHref }
         // Q&A is read-only: never label an answer as a saved version.
         version: result && result.intent === 'change' ? result.plan_version : null,
       }])
-      if (result && result.plan) setPlan(result.plan)
+      if (result && result.plan) setPlan(normalizePlan(result.plan))
       if (result && result.plan_version !== undefined) setPlanVersion(result.plan_version)
     } catch (err) {
       // The user's message stays in the thread; the error is loud and the
@@ -177,8 +177,9 @@ export default function PlannerChat({ token: tokenProp, apiBase = '', backHref }
   }
 
   const survey = (data && data.survey) || {}
-  const rows = plan && Array.isArray(plan.rows) ? plan.rows : []
-  const emptyKind = plan ? planEmptyKind(plan) : null
+  const effectivePlan = plan || normalizePlan(survey.plan || null)
+  const rows = effectivePlan && Array.isArray(effectivePlan.rows) ? effectivePlan.rows : []
+  const emptyKind = effectivePlan ? planEmptyKind(effectivePlan) : null
 
   return (
     <main className="cs-page">
@@ -268,7 +269,7 @@ export default function PlannerChat({ token: tokenProp, apiBase = '', backHref }
             </p>
           ) : emptyKind === 'budget' ? (
             <BudgetTooSmallState
-              budgetLabel={plan.budget !== null && plan.budget !== undefined ? formatMoney(plan.budget) : ''}
+              budgetLabel={effectivePlan && effectivePlan.budget !== null && effectivePlan.budget !== undefined ? formatMoney(effectivePlan.budget) : ''}
               onAction={() => send('Show me the cheapest meaningful plan, whatever it costs.')}
             />
           ) : emptyKind === 'no_defects' ? (
@@ -284,7 +285,7 @@ export default function PlannerChat({ token: tokenProp, apiBase = '', backHref }
           ) : (
             <>
               <PlanRows rows={rows} />
-              <PlanTotals plan={plan} />
+              <PlanTotals plan={effectivePlan} />
               {rows.some((r) => r.verify_in_field) ? (
                 <p className="cs-small cs-muted">
                   “Verify in field” means the survey data for that segment is low-confidence or

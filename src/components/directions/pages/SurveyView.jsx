@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react'
-import { createDirectionsApi, formatDate, isExpiredError, tokenFromLocation } from '../lib/directionsApi'
+import { createDirectionsApi, formatDate, isExpiredError, normalizePlan, tokenFromLocation } from '../lib/directionsApi'
 import { ErrorState, ExpiredLinkState, LoadingState, NoSurveyState } from '../lib/emptyStates'
 import { CoverageSummary, PlanRows, PlanTotals, useSurvey, WeatherStrip } from '../lib/shared'
 import '../directions.css'
@@ -36,7 +36,7 @@ export default function SurveyView({ token: tokenProp, apiBase = '', data: dataP
   }
 
   const survey = (data && data.survey) || {}
-  const plan = survey.plan || (data && data.plan) || null
+  const plan = normalizePlan(survey.plan || (data && data.plan) || null)
   const hasCoverage = survey.coverage && survey.coverage.total_lane_mi > 0
 
   return (
