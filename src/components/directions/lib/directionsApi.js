@@ -57,10 +57,16 @@ export function tokenFromLocation(locationLike) {
 // the driver needs the absolute form.
 export function resolveLink(link, origin) {
   if (!link) return ''
+  if (typeof link === 'object') link = link.path || (link.token ? '/s/' + link.token : '')
+  if (!link) return ''
   if (/^https?:\/\//i.test(link)) return link
   const base = origin || (typeof window !== 'undefined' ? window.location.origin : '')
-  if (!base) return link
-  return base.replace(/\/$/, '') + (link.startsWith('/') ? link : '/' + link)
+  // Static shell is served at /survey/?t=TOKEN; canonical /s/TOKEN needs
+  // the Next host, so copyable links use the shell form that works today.
+  const m = String(link).match(/^\/?s\/([^/?#]+)$/)
+  const path = m ? '/survey/?t=' + m[1] : (link.startsWith('/') ? link : '/' + link)
+  if (!base) return path
+  return base.replace(/\/$/, '') + path
 }
 
 // ---------------------------------------------------------------------------
@@ -381,6 +387,14 @@ export function createDirectionsApi({ token, baseUrl = '', fetchImpl } = {}) {
           hours_per_day: Number.isFinite(hours) && hours > 0 ? hours : undefined,
         },
       })
+    },
+
+    updateDriver(driverId, patch) {
+      return request(doFetch, root + '/drivers/' + encodeURIComponent(driverId),
+        { method: 'POST', body: patch || {} })
+    },
+    probe(payload) {
+      return request(doFetch, root + '/probe', { method: 'POST', body: payload || {} })
     },
 
     // POST /s/{admin}/links/{id}/revoke | /regenerate (regenerating kills the old link)

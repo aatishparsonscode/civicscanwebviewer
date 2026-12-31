@@ -22,8 +22,11 @@ export function EmptyState({ sentence, actionLabel, onAction }) {
 
 export function LoadingState({ what = 'this page' }) {
   return (
-    <div className="cs-empty" role="status">
-      <p>Loading {what}…</p>
+    <div role="status" aria-label={'Loading ' + what} style={{ paddingTop: '1rem' }}>
+      <div className="cs-skeleton" style={{ height: '2rem', width: '45%', marginBottom: '1.25rem' }} />
+      <div className="cs-skeleton" style={{ height: '9rem', marginBottom: '1rem' }} />
+      <div className="cs-skeleton" style={{ height: '9rem', marginBottom: '1rem' }} />
+      <p className="cs-muted cs-small">Loading {what}…</p>
     </div>
   )
 }

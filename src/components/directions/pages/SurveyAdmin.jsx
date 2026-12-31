@@ -48,6 +48,8 @@ export default function SurveyAdmin({ token: tokenProp, apiBase = '', onUploadRo
   const [actionError, setActionError] = useState('')
   const [busy, setBusy] = useState('') // label of the in-flight action, '' = idle
   const [copiedId, setCopiedId] = useState('')
+  const [mintedLinks, setMintedLinks] = useState({}) // driverId -> path, this page only (tokens hash-only at rest)
+  const [hoursDraft, setHoursDraft] = useState({})
   const [newDriver, setNewDriver] = useState({ name: '', hours_per_day: 6 })
   const [advancedOpen, setAdvancedOpen] = useState(false)
   const [advanced, setAdvanced] = useState(DEFAULT_ADVANCED)
@@ -93,7 +95,7 @@ export default function SurveyAdmin({ token: tokenProp, apiBase = '', onUploadRo
   }
 
   async function copyLink(driver) {
-    const link = resolveLink(driver.link)
+    const link = resolveLink(mintedLinks[driver.id] || driver.link)
     try {
       await navigator.clipboard.writeText(link)
       setCopiedId(driver.id)
@@ -104,6 +106,24 @@ export default function SurveyAdmin({ token: tokenProp, apiBase = '', onUploadRo
       window.prompt('Copy this driver link:', link)
     }
   }
+
+  // Driver link opened on web: probe phone/storage so roster fills in.
+  useEffect(() => {
+    if (!data || data.role !== 'driver') return
+    ;(async () => {
+      try {
+        let freeGb = null
+        if (navigator.storage && navigator.storage.estimate) {
+          const est = await navigator.storage.estimate()
+          if (est && est.quota) freeGb = Math.max(0, (est.quota - (est.usage || 0)) / 1e9)
+        }
+        const ua = navigator.userAgent || ''
+        const model = /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android phone' : 'Web browser'
+        await api.probe({ phone_model: model, free_gb: freeGb })
+      } catch { /* probe is best-effort; app probes precisely */ }
+    })()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data && data.role])
 
   if (loading && !data) {
     return <main className="cs-page"><LoadingState what="the survey" /></main>
@@ -213,21 +233,38 @@ export default function SurveyAdmin({ token: tokenProp, apiBase = '', onUploadRo
                   <td><strong>{driver.name}</strong></td>
                   <td>{driver.phone_model || <span className="cs-muted">Not opened yet</span>}</td>
                   <td>{driver.phone_model ? formatGb(driver.free_gb) : '—'}</td>
-                  <td>{driver.hours_per_day ?? '—'}</td>
                   <td>
-                    {driver.link ? (
+                    <input className="cs-input" type="number" min="0.5" max="16" step="0.5"
+                      style={{ width: '4.5rem' }} aria-label={'Hours per day for ' + driver.name}
+                      value={hoursDraft[driver.id] ?? driver.hours_per_day ?? ''}
+                      onChange={(e) => setHoursDraft({ ...hoursDraft, [driver.id]: e.target.value })}
+                      onBlur={(e) => {
+                        const v = Number(e.target.value)
+                        if (v > 0 && v !== driver.hours_per_day) {
+                          runAction('hours-' + driver.id,
+                            () => api.updateDriver(driver.id, { hours_per_day: v }),
+                            driver.name + ' now ' + v + ' hours/day.')
+                        }
+                      }} />
+                  </td>
+                  <td>
+                    {(mintedLinks[driver.id] || driver.link) ? (
                       <>
                         <button
                           type="button"
                           className="cs-button cs-button-secondary cs-button-small"
                           onClick={() => copyLink(driver)}
                         >
-                          {copiedId === driver.id ? 'Copied ✓' : 'Copy link'}
+                          {copiedId === driver.id ? 'Copied \u2713' : 'Copy link'}
                         </button>
-                        <div className="cs-link-cell">{resolveLink(driver.link)}</div>
+                        <div className="cs-link-cell">{resolveLink(mintedLinks[driver.id] || driver.link)}</div>
                       </>
+                    ) : driver.link_status === 'revoked' ? (
+                      <span className="cs-muted">Link revoked — Regenerate to issue a new one</span>
+                    ) : driver.link_status === 'expired' ? (
+                      <span className="cs-muted">Link expired — Regenerate to issue a new one</span>
                     ) : (
-                      <span className="cs-muted">No active link</span>
+                      <span className="cs-muted">Link active — for security it is shown once; Regenerate to get a copyable link</span>
                     )}
                   </td>
                   <td>
@@ -237,9 +274,13 @@ export default function SurveyAdmin({ token: tokenProp, apiBase = '', onUploadRo
                         className="cs-button cs-button-secondary cs-button-small"
                         disabled={Boolean(busy)}
                         onClick={() => {
-                          if (!window.confirm('Regenerate ' + driver.name + '’s link? The old link stops working immediately.')) return
+                          if (!window.confirm('Generate a new link for ' + driver.name + '? Any old link stops working immediately.')) return
                           runAction('regenerate-' + driver.id,
-                            () => api.regenerateLink(driver.id),
+                            () => api.regenerateLink(driver.link_id || driver.id).then((r) => {
+                              const path = r && r.link && (r.link.path || (r.link.token ? '/s/' + r.link.token : ''))
+                              if (path) setMintedLinks((m) => ({ ...m, [driver.id]: path }))
+                              return r
+                            }),
                             'New link created for ' + driver.name + ' — copy it from the table and send it to them. The old link no longer works.')
                         }}
                       >
@@ -252,7 +293,10 @@ export default function SurveyAdmin({ token: tokenProp, apiBase = '', onUploadRo
                         onClick={() => {
                           if (!window.confirm('Revoke ' + driver.name + '’s link? They will not be able to open their sessions until you regenerate it. Recordings already uploaded are safe.')) return
                           runAction('revoke-' + driver.id,
-                            () => api.revokeLink(driver.id),
+                            () => api.revokeLink(driver.link_id || driver.id).then((r) => {
+                              setMintedLinks((m) => { const n = { ...m }; delete n[driver.id]; return n })
+                              return r
+                            }),
                             driver.name + '’s link revoked. Recordings already uploaded are safe.')
                         }}
                       >
@@ -272,8 +316,12 @@ export default function SurveyAdmin({ token: tokenProp, apiBase = '', onUploadRo
           onSubmit={(e) => {
             e.preventDefault()
             runAction('add-driver',
-              () => api.addDriver(newDriver),
-              (result) => 'Driver added. Send them their link: ' + resolveLink((result && (result.link || (result.driver && result.driver.link))) || ''))
+              () => api.addDriver(newDriver).then((r) => {
+                const path = r && ((r.link && r.link.path) || (r.driver_link && r.driver_link.path) || (r.driver && r.driver.link))
+                if (path && r.driver) setMintedLinks((m) => ({ ...m, [r.driver.id]: path }))
+                return r
+              }),
+              (result) => 'Driver added. Send them their link: ' + resolveLink((result && ((result.link && result.link.path) || (result.driver_link && result.driver_link.path) || (result.driver && result.driver.link))) || ''))
               .then((result) => { if (result) setNewDriver({ name: '', hours_per_day: 6 }) })
           }}
         >

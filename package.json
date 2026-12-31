@@ -9,16 +9,21 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@radix-ui/react-slot": "^1.5.6",
     "@tailwindcss/postcss": "^4.1.11",
     "@turf/turf": "^7.2.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "esri-leaflet": "^3.0.17",
     "hls.js": "^1.6.15",
     "leaflet": "^1.9.4",
     "leaflet.markercluster": "^1.5.3",
+    "lucide-react": "^1.98.0",
     "next": "^16.1.1",
     "react": "19.1.0",
     "react-dom": "19.1.0",
-    "react-leaflet": "^5.0.0"
+    "react-leaflet": "^5.0.0",
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
@@ -30,6 +35,7 @@
     "@types/react-dom": "^19",
     "@types/turf": "^3.5.32",
     "autoprefixer": "^10.4.21",
+    "esbuild": "^0.28.2",
     "eslint": "^9",
     "eslint-config-next": "^16.1.1",
     "postcss": "^8.5.6",
