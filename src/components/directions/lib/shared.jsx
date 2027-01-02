@@ -57,15 +57,15 @@ export function CoverageSummary({ coverage }) {
       </div>
       <div className="cs-coverage-legend">
         <span>
-          <span className="cs-swatch" style={{ background: '#34d399' }} />
+          <span className="cs-swatch" style={{ background: '#2e9e5b' }} />
           Clean: {formatLaneMiles(summary.clean)} ({summary.cleanPct}%)
         </span>
         <span>
-          <span className="cs-swatch" style={{ background: '#fbbf24' }} />
+          <span className="cs-swatch" style={{ background: '#f2b01e' }} />
           Low-quality: {formatLaneMiles(summary.lowQuality)} ({summary.lowQualityPct}%)
         </span>
         <span>
-          <span className="cs-swatch" style={{ background: 'rgba(255,255,255,0.14)' }} />
+          <span className="cs-swatch" style={{ background: '#e8e8e8' }} />
           Remaining: {formatLaneMiles(summary.remaining)} ({summary.remainingPct}%)
         </span>
       </div>
@@ -90,6 +90,12 @@ export function WeatherStrip({ days }) {
         <div key={day.date || i} className={'cs-weather-day cs-weather-' + weatherTone(day)}>
           <div className="cs-weather-date">{formatDate(day.date)}</div>
           <div>{day.label || '—'}</div>
+          {day.good_window ? (
+            <div className="cs-muted cs-small">
+              Good light {String(day.good_window.start_hour).padStart(2, '0')}:00–{String(day.good_window.end_hour).padStart(2, '0')}:00
+              {day.sun_peak ? ` · sun peaks ${Math.round(day.sun_peak.elevation_deg)}° ${day.sun_peak.azimuth_compass}` : ''}
+            </div>
+          ) : null}
           {day.score !== null && day.score !== undefined ? (
             <div className="cs-muted">
               {day.score > 1 ? Math.round(day.score) : Math.round(day.score * 100)}/100
